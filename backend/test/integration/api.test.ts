@@ -164,11 +164,15 @@ describe("employee time clock, end to end", () => {
     expect(timeEntryResponseSchema.parse(ended.json()).entry.breaks[0]?.endAt).not.toBeNull();
   });
 
-  it("clocks out and lists the entry in the employee's history", async () => {
+  it("clocks out during a break (the break ends at the clock-out) and lists the entry in history", async () => {
+    const started = await app.inject({ method: "POST", url: `/time-entries/${entry.id}/breaks`, headers: auth(employee.token) });
+    expect(started.statusCode, started.body).toBe(201);
+
     const response = await app.inject({ method: "POST", url: "/time-entries/clock-out", headers: auth(employee.token) });
     expect(response.statusCode, response.body).toBe(200);
     entry = timeEntryResponseSchema.parse(response.json()).entry;
     expect(entry.clockOut).not.toBeNull();
+    expect(entry.breaks.at(-1)?.endAt).toBe(entry.clockOut);
 
     const history = await app.inject({ method: "GET", url: "/time-entries/my", headers: auth(employee.token) });
     const page = timeEntryPageSchema.parse(history.json());
@@ -207,6 +211,7 @@ describe("manager review, end to end", () => {
     expect(page.items[0]?.employee?.name).toBe("Integration Tester");
   });
 
+  // The clock-out goes back unchanged, to the millisecond, while the last break ended at it.
   it("corrects the clock-in with a note", async () => {
     const response = await app.inject({
       method: "PATCH",
