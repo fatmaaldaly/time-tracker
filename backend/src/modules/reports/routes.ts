@@ -1,10 +1,23 @@
-import { reportQuerySchema, reportSummarySchema } from "@time-tracker/shared";
+import { myReportQuerySchema, reportQuerySchema, reportSummarySchema } from "@time-tracker/shared";
 import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import { getAuth } from "../../plugins/auth.ts";
 import * as reports from "./service.ts";
 
 export const reportRoutes: FastifyPluginAsyncZod = async (app) => {
+  /** GET /reports/my: the same report, for the signed-in user only (the mobile History screen). */
+  app.get(
+    "/reports/my",
+    {
+      onRequest: app.authenticate,
+      schema: { querystring: myReportQuerySchema, response: { 200: reportSummarySchema } },
+    },
+    async (request) => {
+      const { user, db } = getAuth(request);
+      return reports.buildSummary(db, { ...request.query, userId: user.id }, new Date());
+    },
+  );
+
   const manager = { onRequest: [app.authenticate, app.requireManager] };
 
   app.get(

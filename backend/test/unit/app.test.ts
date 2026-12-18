@@ -69,6 +69,11 @@ describe("authentication", () => {
     expect(response.json()).toMatchObject({ message: "Your session has expired. Please sign in again." });
   });
 
+  it("protects the employee's own report", async () => {
+    const response = await app.inject({ method: "GET", url: "/reports/my?from=2026-12-01&to=2026-12-07" });
+    expect(response.statusCode).toBe(401);
+  });
+
   it("rejects a token without the role claim", async () => {
     const token = await testToken({ role: null });
     const response = await app.inject({ method: "GET", url: "/auth/me", headers: bearer(token) });

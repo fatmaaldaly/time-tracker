@@ -62,12 +62,13 @@ All routes except `/health` and the first three auth routes need `Authorization:
 | GET | `/time-entries` | manager | All entries: `userId`, `from`, `to`, `status`, `open`, `page`, `pageSize` |
 | PATCH | `/time-entries/:id` | manager | Correct `clockIn`/`clockOut` with a mandatory `note` → status `corrected` |
 | PATCH | `/time-entries/:id/approve` | manager | Approve a finished entry → status `approved` |
+| GET | `/reports/my` | signed in | Own hours per `day`, `week` or `month`, with overtime and late arrivals (the app's History screen) |
 | GET | `/employees` | manager | Everyone with a profile, for filters and the shift planner |
 | GET | `/reports/summary` | manager | Hours per `day`, `week` or `month` (`groupBy`) from `from` to `to`, optional `userId` |
 | GET | `/reports/export` | manager | The same report as a CSV download; a copy is saved in the private `exports` bucket |
 
-`/time-entries/current`, `/employees` and `/profile/avatar` are additions to the routes in the spec: the
-Clock screen, the dashboard filters and the avatar upload need them.
+`/time-entries/current`, `/reports/my`, `/employees` and `/profile/avatar` are additions to the routes in
+the spec: the Clock and History screens, the dashboard filters and the avatar upload need them.
 
 Clock-in, clock-out, the break routes, correct and approve all answer `{ entry, serverNow }`. The app uses
 `serverNow` to run its timers from the server's clock rather than the phone's.
