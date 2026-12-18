@@ -2,7 +2,7 @@ import { buildApp } from "./app.ts";
 import { loadEnv } from "./config/env.ts";
 
 const env = loadEnv();
-const app = buildApp(env);
+const app = await buildApp(env);
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.once(signal, () => {
