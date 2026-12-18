@@ -11,7 +11,7 @@ set local search_path = extensions, public;
 create function pg_temp.is_test_user(p_id uuid) returns boolean language sql immutable
   as $f$ select p_id::text like '00000000-0000-4000-8000-%' $f$;
 
-select plan(42);
+select plan(44);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres)
@@ -41,6 +41,16 @@ insert into public.time_entries (id, user_id, clock_in, clock_out) values
    now() - interval '1 hour', null),
   ('30000000-0000-4000-8000-00000000000b', '00000000-0000-4000-8000-00000000000b',
    now() - interval '1 day', now() - interval '1 day' + interval '8 hours');
+
+-- E2: clocked out during a break three days ago, so the break ends at the clock-out instant.
+-- The times carry microseconds, which the API rounds to milliseconds.
+insert into public.time_entries (id, user_id, clock_in, clock_out) values
+  ('30000000-0000-4000-8000-000000000003', '00000000-0000-4000-8000-000000000002',
+   date_trunc('second', now()) - interval '3 days' + interval '0.123456 seconds',
+   date_trunc('second', now()) - interval '3 days' + interval '8 hours 0.347812 seconds');
+insert into public.breaks (time_entry_id, start_at, end_at)
+select id, clock_out - interval '20 minutes', clock_out
+from public.time_entries where id = '30000000-0000-4000-8000-000000000003';
 
 -- ---------------------------------------------------------------------------
 -- Sign-up, token hook, reference data, buckets
@@ -185,7 +195,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000
 set local role authenticated;
 
 select is((select count(*)::int from public.profiles where pg_temp.is_test_user(id)), 4, 'managers see every profile');
-select is((select count(*)::int from public.time_entries where pg_temp.is_test_user(user_id)), 4, 'managers see every entry');
+select is((select count(*)::int from public.time_entries where pg_temp.is_test_user(user_id)), 5, 'managers see every entry');
 
 select throws_ok(
   $$select public.correct_time_entry('30000000-0000-4000-8000-000000000001', now() - interval '2 days', now() - interval '47 hours', '   ')$$,
@@ -222,6 +232,21 @@ select is(
   ) ->> 'status',
   'corrected',
   'a manager can correct an entry with a note'
+);
+select is(
+  public.correct_time_entry(
+    '30000000-0000-4000-8000-000000000003',
+    (select clock_in - interval '10 minutes' from public.time_entries where id = '30000000-0000-4000-8000-000000000003'),
+    (select date_trunc('milliseconds', clock_out) from public.time_entries where id = '30000000-0000-4000-8000-000000000003'),
+    'Started earlier'
+  ) ->> 'status',
+  'corrected',
+  'an unchanged clock-out sent to the millisecond still covers a break that ended at clock-out'
+);
+select is(
+  (select extract(microseconds from clock_out)::int % 1000 from public.time_entries where id = '30000000-0000-4000-8000-000000000003'),
+  812,
+  'an unchanged clock-out keeps its stored microseconds'
 );
 select is(
   (select corrected_by::text from public.time_entries where id = '30000000-0000-4000-8000-000000000001'),
