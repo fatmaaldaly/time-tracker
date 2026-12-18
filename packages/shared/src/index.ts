@@ -6,4 +6,5 @@ export * from "./employees.ts";
 export * from "./errors.ts";
 export * from "./reports.ts";
 export * from "./shifts.ts";
+export * from "./time.ts";
 export * from "./time-entries.ts";

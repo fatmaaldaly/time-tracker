@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import {
   currentClockResponseSchema,
+  dateInZone,
   errorResponseSchema,
   profileSchema,
   reportSummarySchema,
@@ -21,7 +22,6 @@ import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { buildApp } from "../../src/app.ts";
 import { loadEnv } from "../../src/config/env.ts";
-import { dateInZone } from "../../src/domain/time.ts";
 import { AVATARS_BUCKET, EXPORTS_BUCKET } from "../../src/lib/storage.ts";
 import { createServiceClient } from "../../src/lib/supabase.ts";
 
@@ -239,6 +239,20 @@ describe("manager review, end to end", () => {
     expect(report.rows).toHaveLength(1);
     expect(report.rows[0]).toMatchObject({ name: "Integration Tester", entries: 1, lateArrivals: 0, plannedMinutes: 480 });
     expect(report.rows[0]?.workedMinutes).toBeGreaterThanOrEqual(29);
+  });
+
+  it("gives the employee their own report only, even when asked for someone else", async () => {
+    const today = dateInZone(new Date(), "Africa/Cairo");
+    const response = await app.inject({
+      method: "GET",
+      url: `/reports/my?from=${today}&to=${today}&groupBy=week&userId=${managerId}`,
+      headers: auth(employee.token),
+    });
+    expect(response.statusCode, response.body).toBe(200);
+    const report = reportSummarySchema.parse(response.json());
+    expect(report.rows.map((row) => row.userId)).toEqual([employee.id]);
+    expect(report.rows[0]).toMatchObject({ entries: 1, plannedMinutes: 480 });
+    expect(report.rows[0]?.weeklyOvertimeMinutes).not.toBeNull();
   });
 
   it("exports the weekly report as CSV and keeps a copy in Storage", async () => {
