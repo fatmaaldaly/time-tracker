@@ -1,4 +1,4 @@
-import { dateInZone } from "./time.ts";
+import { dateInZone } from "@time-tracker/shared";
 
 /** How long before its start a shift can be clocked into (covers night shifts across midnight). */
 export const EARLY_CLOCK_IN_HOURS = 3;
