@@ -29,6 +29,8 @@ required. Node versions before 24.3 print an "experimental" warning for this, wh
 | `npm start` | Start without watching |
 | `npm run typecheck` | Strict TypeScript check |
 | `npm test` | Vitest unit tests (no database needed) |
+| `npm run seed` | Create the test accounts and the demo data (see [supabase/README.md](../supabase/README.md#demo-data)) |
+| `npm run db:types` | Regenerate `src/types/database.ts` from the local database after a migration |
 
 ## Environment
 
