@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { loadEnv } from "../src/config/env.ts";
+import { loadEnv } from "../../src/config/env.ts";
 import { testEnv } from "./helpers.ts";
 
 describe("loadEnv", () => {
