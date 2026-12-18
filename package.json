@@ -1,0 +1,22 @@
+{
+  "name": "time-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mobile time clock, REST API and admin dashboard for employee time tracking.",
+  "workspaces": [
+    "packages/*",
+    "backend",
+    "dashboard",
+    "mobile"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:backend": "npm run dev -w @time-tracker/backend",
+    "dev:dashboard": "npm run dev -w @time-tracker/dashboard",
+    "dev:mobile": "npm run start -w @time-tracker/mobile"
+  }
+}
