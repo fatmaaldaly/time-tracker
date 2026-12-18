@@ -28,9 +28,25 @@ cp backend/.env.example backend/.env       # then fill in the keys
 cp dashboard/.env.example dashboard/.env
 cp mobile/.env.example mobile/.env
 
+npm run seed -w @time-tracker/backend     # test accounts and two weeks of demo data
+
 npm run dev:backend               # API on http://localhost:3000
 npm run dev:dashboard             # dashboard on http://localhost:5173
 npm run dev:mobile                # open the app in Expo Go
 ```
 
-Checks for every part: `npm run typecheck` and `npm test`.
+Checks for every part: `npm run typecheck` and `npm test`. Database tests: `npx supabase test db`.
+
+## Test accounts
+
+Created by the seed script, with the default passwords from `backend/.env.example`:
+
+| Role | Email | Password | Use it in |
+|---|---|---|---|
+| Admin | `admin@example.com` | `LocalAdmin#2026` | Dashboard |
+| Manager | `manager@example.com` | `LocalAdmin#2026` | Dashboard |
+| Employee | `employee@example.com` | `LocalEmployee#2026` | Mobile app |
+
+`mona@`, `youssef@`, `salma@` and `hassan@example.com` are four more employees with the employee password.
+The demo data covers two weeks of shifts and time entries, including late arrivals and overtime; see
+[supabase/README.md](supabase/README.md#demo-data).
