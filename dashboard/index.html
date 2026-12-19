@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Time Tracker · Dashboard</title>
+    <script>
+      // Apply the saved theme before the first paint, so dark mode never flashes white.
+      // Same storage key and rules as src/lib/theme.ts.
+      (function () {
+        var choice = null;
+        try { choice = localStorage.getItem("time-tracker.theme"); } catch (e) {}
+        var dark = choice === "dark" || (choice !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.classList.toggle("dark", dark);
+        document.documentElement.style.colorScheme = dark ? "dark" : "light";
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

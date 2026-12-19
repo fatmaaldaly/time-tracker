@@ -11,6 +11,7 @@ import { useDocumentTitle } from "@/hooks/use-document-title.ts";
 import { createQueryClient } from "@/lib/query-client.ts";
 import { LoginPage } from "@/pages/login.tsx";
 import { AuthProvider, useAuth } from "@/providers/auth-provider.tsx";
+import { ThemeProvider } from "@/providers/theme-provider.tsx";
 
 /** Pages behind sign-in: managers and admins only (the provider signs anyone else out). */
 function RequireManager() {
@@ -81,13 +82,15 @@ const router = createBrowserRouter([
 export function App() {
   const [queryClient] = useState(createQueryClient);
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <TooltipProvider delayDuration={300}>
-          <RouterProvider router={router} />
-          <Toaster position="bottom-right" closeButton />
-        </TooltipProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <ThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <TooltipProvider delayDuration={300}>
+            <RouterProvider router={router} />
+            <Toaster position="bottom-right" closeButton />
+          </TooltipProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }
