@@ -1,8 +1,8 @@
 import * as ImagePicker from "expo-image-picker";
-import { Camera, LogOut } from "lucide-react-native";
+import { Camera, LogOut, Moon, Smartphone, Sun, type LucideIcon } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Switch, View } from "react-native";
 import { Notice } from "@/components/notice";
 import { Screen, ScreenHeader } from "@/components/screen";
 import { ErrorState } from "@/components/states";
@@ -12,11 +12,16 @@ import { Icon } from "@/components/ui/icon";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Text } from "@/components/ui/text";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useProfile, useUploadAvatar } from "@/hooks/use-api";
 import { errorMessage } from "@/lib/api";
 import { formatMinutes, initials } from "@/lib/format";
 import { THEME } from "@/lib/theme";
+import { REMINDER_LEAD_MINUTES } from "@/lib/reminders";
+import { THEME_CHOICES, type ThemeChoice } from "@/lib/theme-preference";
 import { useAuth } from "@/providers/auth-provider";
+import { useReminders } from "@/providers/reminders-provider";
+import { useThemeChoice } from "@/providers/theme-provider";
 
 /** The API accepts pictures up to 2 MB. */
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
@@ -131,6 +136,9 @@ export default function ProfileScreen() {
               <DetailRow label="Times shown in" value="Cairo time" />
             </View>
 
+            <AppearancePicker />
+            <RemindersSetting />
+
             <Button variant="outline" size="lg" onPress={confirmSignOut}>
               <Icon as={LogOut} size={20} className="text-destructive" />
               <Text className="text-destructive">Sign out</Text>
@@ -139,6 +147,93 @@ export default function ProfileScreen() {
         )}
       </ScrollView>
     </Screen>
+  );
+}
+
+const APPEARANCE: Record<ThemeChoice, { label: string; icon: LucideIcon }> = {
+  system: { label: "Phone", icon: Smartphone },
+  light: { label: "Light", icon: Sun },
+  dark: { label: "Dark", icon: Moon },
+};
+
+/** Light, dark, or the same as the phone's setting. Saved on this phone. */
+function AppearancePicker() {
+  const { choice, setChoice } = useThemeChoice();
+  return (
+    <View className="gap-2">
+      <Text className="font-sans-semibold" nativeID="appearance-label">
+        Appearance
+      </Text>
+      <ToggleGroup
+        type="single"
+        value={choice}
+        onValueChange={(value) => {
+          const next = THEME_CHOICES.find((item) => item === value);
+          if (next) setChoice(next);
+        }}
+        variant="outline"
+        className="self-stretch"
+        aria-labelledby="appearance-label"
+      >
+        {THEME_CHOICES.map((item, index) => {
+          const option = APPEARANCE[item];
+          return (
+            <ToggleGroupItem
+              key={item}
+              value={item}
+              isFirst={index === 0}
+              isLast={index === THEME_CHOICES.length - 1}
+              aria-label={item === "system" ? "Same as the phone" : option.label}
+              className="flex-1 flex-row gap-2"
+            >
+              <Icon as={option.icon} size={16} />
+              <Text>{option.label}</Text>
+            </ToggleGroupItem>
+          );
+        })}
+      </ToggleGroup>
+    </View>
+  );
+}
+
+/** Reminders before each shift and when a break is due. Off until turned on; asks for permission then. */
+function RemindersSetting() {
+  const { supported, enabled, setEnabled } = useReminders();
+  const { colorScheme } = useColorScheme();
+  const colors = THEME[colorScheme === "dark" ? "dark" : "light"];
+  const [refused, setRefused] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!supported) return null;
+
+  const toggle = async (next: boolean) => {
+    setBusy(true);
+    setRefused(false);
+    const ok = await setEnabled(next);
+    setRefused(!ok);
+    setBusy(false);
+  };
+
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3.5">
+        <View className="flex-1 gap-0.5">
+          <Text className="font-sans-semibold" nativeID="reminders-label">
+            Reminders
+          </Text>
+          <Text variant="muted">{REMINDER_LEAD_MINUTES} min before each shift, and before your break is due.</Text>
+        </View>
+        <Switch
+          value={enabled}
+          disabled={busy}
+          onValueChange={(next) => void toggle(next)}
+          accessibilityLabelledBy="reminders-label"
+          trackColor={{ true: colors.working, false: colors.muted }}
+        />
+      </View>
+      {refused ? (
+        <Notice tone="warning">Notifications are turned off for this app. Allow them in your phone’s settings, then try again.</Notice>
+      ) : null}
+    </View>
   );
 }
 

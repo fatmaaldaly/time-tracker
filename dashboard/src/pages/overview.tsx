@@ -33,6 +33,7 @@ import {
 } from "@/lib/format.ts";
 import { cn } from "@/lib/utils.ts";
 import { useProfile } from "@/providers/auth-provider.tsx";
+import { useLiveStatus } from "@/providers/live-updates-provider.tsx";
 
 export function OverviewPage() {
   const now = new Date(useNow(30_000));
@@ -183,10 +184,13 @@ function Floor({ today, now }: { today: string; now: Date }) {
     <section aria-labelledby="floor-title" className="rounded-xl border bg-card">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b px-5 py-4">
         <div>
-          <h2 id="floor-title" className="text-2xl font-semibold">
-            Today on the floor
-          </h2>
-          <p className="text-sm text-muted-foreground">Planned shifts against actual clock-ins, live.</p>
+          <div className="flex items-baseline gap-3">
+            <h2 id="floor-title" className="text-2xl font-semibold">
+              Today on the floor
+            </h2>
+            <LiveBadge />
+          </div>
+          <p className="text-sm text-muted-foreground">Planned shifts against actual clock-ins.</p>
         </div>
         <FloorLegend />
       </div>
@@ -212,6 +216,27 @@ function Floor({ today, now }: { today: string; now: Date }) {
         <FloorBoard today={today} now={now} shifts={shifts.data} entries={allEntries} />
       )}
     </section>
+  );
+}
+
+/** Whether clock-ins and breaks are arriving as they happen, or the board is catching up. */
+function LiveBadge() {
+  const status = useLiveStatus();
+  if (status === "live") {
+    return (
+      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-working" title="Updates as people clock in, take breaks and clock out">
+        <span className="relative flex size-2" aria-hidden>
+          <span className="absolute inline-flex size-full rounded-full bg-working opacity-60 motion-safe:animate-ping" />
+          <span className="relative inline-flex size-2 rounded-full bg-working" />
+        </span>
+        Live
+      </span>
+    );
+  }
+  return (
+    <span className="text-xs text-muted-foreground" role="status">
+      {status === "connecting" ? "Connecting…" : "Reconnecting: updates every minute until then"}
+    </span>
   );
 }
 

@@ -11,13 +11,13 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { SplashScreen, Stack, ThemeProvider, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { colorScheme as nativewindScheme, useColorScheme } from "nativewind";
+import { useColorScheme } from "nativewind";
 import { useEffect, useState } from "react";
-import { Platform, useColorScheme as useSystemColorScheme } from "react-native";
 import { CrashState } from "@/components/states";
 import { createQueryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
+import { ThemeProvider as AppThemeProvider, useThemeChoice } from "@/providers/theme-provider";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -34,13 +34,6 @@ export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
   const { colorScheme } = useColorScheme();
   const scheme = colorScheme === "dark" ? "dark" : "light";
-  const systemScheme = useSystemColorScheme();
-
-  // NativeWind follows the phone's light/dark setting on iOS and Android by itself; on web its class
-  // strategy needs to be told.
-  useEffect(() => {
-    if (Platform.OS === "web" && (systemScheme === "dark" || systemScheme === "light")) nativewindScheme.set(systemScheme);
-  }, [systemScheme]);
   const [fontsLoaded, fontError] = useFonts({
     Barlow_400Regular,
     Barlow_500Medium,
@@ -51,23 +44,28 @@ export default function RootLayout() {
   });
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <ThemeProvider value={NAV_THEME[scheme]}>
-          <StatusBar style={scheme === "dark" ? "light" : "dark"} />
-          {/* If a font fails to load, carry on with the system font rather than a blank screen. */}
-          <RootNavigator ready={fontsLoaded || fontError !== null} />
-          <PortalHost />
-        </ThemeProvider>
-      </AuthProvider>
-    </QueryClientProvider>
+    <AppThemeProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <ThemeProvider value={NAV_THEME[scheme]}>
+            <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            {/* If a font fails to load, carry on with the system font rather than a blank screen. */}
+            <RootNavigator ready={fontsLoaded || fontError !== null} />
+            <PortalHost />
+          </ThemeProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </AppThemeProvider>
   );
 }
 
 /** Signed in: the tabs. Signed out: sign-in, register and password reset. */
-function RootNavigator({ ready }: { ready: boolean }) {
+function RootNavigator({ ready: fontsReady }: { ready: boolean }) {
   const { state } = useAuth();
+  // Wait for the saved theme too, so a dark-mode choice never flashes light.
+  const { ready: themeReady } = useThemeChoice();
   const restored = state.status !== "restoring";
+  const ready = fontsReady && themeReady;
 
   useEffect(() => {
     if (ready && restored) void SplashScreen.hideAsync();

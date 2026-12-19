@@ -5,6 +5,9 @@ import {
   ClipboardCheckIcon,
   LayoutGridIcon,
   LogOutIcon,
+  MonitorIcon,
+  MoonIcon,
+  SunIcon,
   TimerIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -27,11 +30,21 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar.tsx";
 import { Button } from "@/components/ui/button.tsx";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu.tsx";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip.tsx";
 import { usePendingCount } from "@/hooks/use-api.ts";
 import { useNow } from "@/hooks/use-now.ts";
 import { cairoDate, formatLongDay, formatTime, initials } from "@/lib/format.ts";
+import { THEME_CHOICES, type ThemeChoice } from "@/lib/theme.ts";
 import { useAuth, useProfile } from "@/providers/auth-provider.tsx";
+import { LiveUpdatesProvider } from "@/providers/live-updates-provider.tsx";
+import { useTheme } from "@/providers/theme-provider.tsx";
 
 interface NavItem {
   to: string;
@@ -51,15 +64,17 @@ const startsOpen = typeof window === "undefined" || window.matchMedia("(min-widt
 
 export function AppShell() {
   return (
-    <SidebarProvider defaultOpen={startsOpen}>
-      <AppSidebar />
-      <SidebarInset className="min-w-0">
-        <TopBar />
-        <main className="mx-auto w-full max-w-350 flex-1 px-4 pt-6 pb-12 sm:px-6 lg:px-8">
-          <Outlet />
-        </main>
-      </SidebarInset>
-    </SidebarProvider>
+    <LiveUpdatesProvider>
+      <SidebarProvider defaultOpen={startsOpen}>
+        <AppSidebar />
+        <SidebarInset className="min-w-0">
+          <TopBar />
+          <main className="mx-auto w-full max-w-350 flex-1 px-4 pt-6 pb-12 sm:px-6 lg:px-8">
+            <Outlet />
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    </LiveUpdatesProvider>
   );
 }
 
@@ -149,7 +164,7 @@ function AppSidebar() {
   );
 }
 
-/** Sidebar toggle, and the day and time in Cairo: every time on these pages is Cairo time. */
+/** Sidebar toggle, the day and time in Cairo (every time on these pages is Cairo time), and the theme. */
 function TopBar() {
   const now = new Date(useNow(15_000));
   return (
@@ -162,6 +177,51 @@ function TopBar() {
         </span>
         <span className="text-xs">Cairo</span>
       </div>
+      <ThemeMenu />
     </header>
+  );
+}
+
+const THEME_OPTIONS: Record<ThemeChoice, { label: string; icon: LucideIcon }> = {
+  system: { label: "Same as computer", icon: MonitorIcon },
+  light: { label: "Light", icon: SunIcon },
+  dark: { label: "Dark", icon: MoonIcon },
+};
+
+function ThemeMenu() {
+  const { choice, theme, setChoice } = useTheme();
+  const CurrentIcon = theme === "dark" ? MoonIcon : SunIcon;
+  return (
+    <DropdownMenu>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Change theme" className="-mr-1.5">
+              <CurrentIcon />
+            </Button>
+          </DropdownMenuTrigger>
+        </TooltipTrigger>
+        <TooltipContent>Theme</TooltipContent>
+      </Tooltip>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuRadioGroup
+          value={choice}
+          onValueChange={(value) => {
+            const next = THEME_CHOICES.find((item) => item === value);
+            if (next) setChoice(next);
+          }}
+        >
+          {THEME_CHOICES.map((item) => {
+            const option = THEME_OPTIONS[item];
+            return (
+              <DropdownMenuRadioItem key={item} value={item}>
+                <option.icon />
+                {option.label}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

@@ -11,7 +11,7 @@ set local search_path = extensions, public;
 create function pg_temp.is_test_user(p_id uuid) returns boolean language sql immutable
   as $f$ select p_id::text like '00000000-0000-4000-8000-%' $f$;
 
-select plan(44);
+select plan(46);
 
 -- ---------------------------------------------------------------------------
 -- Fixtures (as postgres)
@@ -286,6 +286,18 @@ select throws_ok(
 );
 
 reset role;
+
+-- ---------------------------------------------------------------------------
+-- Realtime: the live board listens to these tables
+-- ---------------------------------------------------------------------------
+select ok(
+  exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'time_entries'),
+  'time entries are published to Realtime'
+);
+select ok(
+  exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and schemaname = 'public' and tablename = 'breaks'),
+  'breaks are published to Realtime'
+);
 
 select * from finish();
 rollback;

@@ -10,7 +10,7 @@ SQL migrations, access rules, storage buckets, database tests and demo data for 
 | `migrations/…04_clock_functions.sql` | `clock_in()`, `clock_out()`, `start_break()`, `end_break()`, `correct_time_entry()`, `approve_time_entry()` |
 | `migrations/…05_storage.sql` | Private `avatars` and `exports` buckets and their policies |
 | `migrations/…06_correct_keeps_exact_times.sql` | `correct_time_entry()` keeps a time sent back unchanged (to the millisecond) exactly as stored, so a break that ended at clock-out still fits |
-| `tests/database.test.sql` | 44 pgTAP tests of the rules below |
+| `tests/database.test.sql` | 46 pgTAP tests of the rules below |
 | `seed.sql` | Demo data: 5 employees with 2 weeks of shifts and entries, run by `npm run seed` in `backend/` |
 | `config.jsonc` | Local stack settings: ports 56320–56329, token hook on, automatic seeding off |
 
