@@ -170,8 +170,28 @@ export default function ClockScreen() {
 
             {action.isError ? <Notice tone="error">{errorMessage(action.error)}</Notice> : null}
 
-            <PlannedActual shift={data.shift} day={day} />
-            <BreakRulePanel rules={data.breakRules} entry={lastEntry} nowMs={now} />
+            {today.isPending ? (
+              <View className="gap-5" accessibilityLabel="Loading today's hours">
+                <Skeleton className="h-32 rounded-xl" />
+                <Skeleton className="h-24 rounded-xl" />
+              </View>
+            ) : (
+              <>
+                {/* Without today's earlier entries the totals below would quietly read too low. */}
+                {today.isError ? (
+                  <Notice tone="warning" title="Today's earlier entries didn't load">
+                    <View className="items-start gap-2">
+                      <Text className="text-sm leading-5">The hours below may be missing time you already worked.</Text>
+                      <Button variant="outline" size="sm" disabled={today.isFetching} onPress={() => void today.refetch()}>
+                        <Text>{today.isFetching ? "Trying again…" : "Try again"}</Text>
+                      </Button>
+                    </View>
+                  </Notice>
+                ) : null}
+                <PlannedActual shift={data.shift} day={day} />
+                <BreakRulePanel rules={data.breakRules} entry={lastEntry} nowMs={now} />
+              </>
+            )}
           </>
         )}
       </ScrollView>
