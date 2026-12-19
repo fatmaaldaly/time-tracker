@@ -24,7 +24,7 @@ the root README. Employee accounts are refused: they use the mobile app.
 | Page | What it shows |
 |---|---|
 | Sign in | Email and password (Supabase Auth). Only managers and admins get in. |
-| Overview | Clocked in now, hours and overtime this week, late arrivals today, entries waiting for approval. *Today on the floor*: each person's planned shift against their actual clock-ins and breaks, live. Hours per day this week, and the latest entries to approve. |
+| Overview | Clocked in now, hours and overtime this week, late arrivals today, entries waiting for approval. *Today on the floor*: each person's planned shift against their actual clock-ins and breaks, updated live (see below). Hours per day this week, and the latest entries to approve. |
 | Time entries | Every entry with filters for employee, status and dates (kept in the URL). Correct the times with a required note, or approve a finished entry. Late clock-ins and unmet break rules are flagged. |
 | Shifts | Weekly planner: employees by Sunday to Saturday. Add a shift from an empty day, click a shift to edit, cancel or restore it. Planned hours against each weekly target. |
 | Reports | Hours per day, week or month for everyone or one employee: planned, worked, breaks, overtime (daily and weekly), late arrivals and missed shifts, with totals and a chart. Export CSV downloads the same report; the API also keeps a copy in the `exports` bucket. |
@@ -32,11 +32,21 @@ the root README. Employee accounts are refused: they use the mobile app.
 Every page has loading skeletons, an error state with a retry, and an empty state. Every action shows a
 toast. The layout works on desktop and tablet; the sidebar folds to icons on narrower screens.
 
+The theme button in the top bar switches between light, dark and the computer's setting. The choice is
+saved in the browser and applied before the page first draws, so dark mode never flashes white.
+
+Colours keep one meaning across the dashboard and the app: green for working or approved, amber for breaks,
+crimson for late or missed, blue for overtime, grey for pending.
+
 ## How it works
 
 - **Sign-in.** supabase-js signs in and keeps the session (it refreshes the access token). The dashboard
   then loads `GET /auth/me` and signs out anyone who is not a manager or admin. Every API call sends the
   current access token; a 401 signs the user out with a message.
+- **Live updates.** The signed-in app listens for changes to time entries and breaks through Supabase
+  Realtime (migration `…_realtime.sql`). A change is only a signal: the entries, KPIs and reports are reloaded
+  through the API, so the role check still applies. The floor board shows **Live**, or *Reconnecting*
+  while the connection is down; then it refreshes every minute and catches up once it's back.
 - **The API does the work.** All data comes from the Fastify API, which checks the role and runs each query
   as the signed-in user, so database row-level security applies too. Worked time, overtime, lateness and
   break warnings arrive computed; the dashboard only formats them.
@@ -52,7 +62,7 @@ src/
   components/     app shell, floor board, hours chart, dialogs, states; ui/ holds the shadcn/ui components
   hooks/          TanStack Query hooks for each API call, and a ticking clock
   lib/            API client, formatting, floor board rows, form schemas, report helpers (pure, unit-tested)
-  providers/      auth: session, role check, sign in and out, authenticated requests
+  providers/      auth (session, role check, sign in and out, authenticated requests), theme, live updates
 ```
 
 ## Scripts

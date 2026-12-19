@@ -10,6 +10,7 @@ SQL migrations, access rules, storage buckets, database tests and demo data for 
 | `migrations/…04_clock_functions.sql` | `clock_in()`, `clock_out()`, `start_break()`, `end_break()`, `correct_time_entry()`, `approve_time_entry()` |
 | `migrations/…05_storage.sql` | Private `avatars` and `exports` buckets and their policies |
 | `migrations/…06_correct_keeps_exact_times.sql` | `correct_time_entry()` keeps a time sent back unchanged (to the millisecond) exactly as stored, so a break that ended at clock-out still fits |
+| `migrations/20261219…01_realtime.sql` | Publishes `time_entries` and `breaks` to Realtime for the dashboard's live board (RLS still decides who receives a change) |
 | `tests/database.test.sql` | 46 pgTAP tests of the rules below |
 | `seed.sql` | Demo data: 5 employees with 2 weeks of shifts and entries, run by `npm run seed` in `backend/` |
 | `config.jsonc` | Local stack settings: ports 56320–56329, token hook on, automatic seeding off |
@@ -43,6 +44,7 @@ Other commands:
 
 ```bash
 npx supabase test db        # run the database tests (rolled back, nothing is left behind)
+npx supabase migration up   # apply migrations added since the stack was started
 npx supabase db reset       # start from scratch: re-applies the migrations, then run `npm run seed` again
 npx supabase stop           # stop the stack and keep the data
 ```
