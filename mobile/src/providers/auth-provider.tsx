@@ -6,6 +6,7 @@ import { env } from "@/config/env";
 import { ApiError, apiRequest, type RequestOptions } from "@/lib/api";
 import { queryKeys } from "@/lib/query-client";
 import { isExpired, msUntilExpiry } from "@/lib/session";
+import { cancelAllReminders } from "@/lib/notifications";
 import { clearSession, loadSession, saveSession } from "@/lib/session-store";
 
 export type SignOutReason = "expired" | "manual";
@@ -38,6 +39,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState({ status: "signed-out", reason });
     queryClient.clear();
     await clearSession();
+    // Signing out on purpose (maybe handing the phone over) removes this person's reminders. An
+    // expired session keeps them: the shifts haven't changed, only the token has.
+    if (reason === "manual") await cancelAllReminders().catch(() => undefined);
   };
 
   const signIn = async (session: Session, user: Profile) => {
