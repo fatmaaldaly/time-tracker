@@ -50,23 +50,27 @@ export function ClockDial({ size, status, progress, label, value, hint, accessib
 
   return (
     <View style={{ width: size, height: size }} className="items-center justify-center">
-      <Svg width={size} height={size} style={{ position: "absolute" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.muted} strokeWidth={RING_WIDTH} fill="none" />
-        {progress !== null && progress > 0 ? (
-          <Circle
-            cx={size / 2}
-            cy={size / 2}
-            r={radius}
-            stroke={colors[style.ring]}
-            strokeWidth={RING_WIDTH}
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={`${circumference} ${circumference}`}
-            strokeDashoffset={circumference * (1 - progress)}
-            transform={`rotate(-90 ${size / 2} ${size / 2})`}
-          />
-        ) : null}
-      </Svg>
+      {/* The ring is decoration: the button below describes the state. aria-hidden works on iOS, Android
+          and web alike; the native-only props on the Svg became unknown attributes on web. */}
+      <View aria-hidden style={{ position: "absolute", width: size, height: size, pointerEvents: "none" }}>
+        <Svg width={size} height={size}>
+          <Circle cx={size / 2} cy={size / 2} r={radius} stroke={colors.muted} strokeWidth={RING_WIDTH} fill="none" />
+          {progress !== null && progress > 0 ? (
+            <Circle
+              cx={size / 2}
+              cy={size / 2}
+              r={radius}
+              stroke={colors[style.ring]}
+              strokeWidth={RING_WIDTH}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${circumference} ${circumference}`}
+              strokeDashoffset={circumference * (1 - progress)}
+              transform={`rotate(-90 ${size / 2} ${size / 2})`}
+            />
+          ) : null}
+        </Svg>
+      </View>
 
       <Animated.View style={pressStyle}>
         <Pressable
