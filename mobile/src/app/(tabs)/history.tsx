@@ -133,8 +133,8 @@ function PeriodHeader({ period, groupBy, today }: { period: HistoryPeriod; group
 
   return (
     <View className="mt-6 gap-3 pb-3" accessibilityRole="header">
-      <View className="flex-row items-end justify-between gap-3">
-        <View className="flex-1">
+      <View className="flex-row items-start justify-between gap-3">
+        <View className="flex-1 pt-1">
           <Text variant="h3">{title}</Text>
           {detail ? <Text variant="muted">{detail}</Text> : null}
         </View>
@@ -148,14 +148,10 @@ function PeriodHeader({ period, groupBy, today }: { period: HistoryPeriod; group
       <View className="flex-row flex-wrap gap-2">
         {row.plannedMinutes > 0 ? <Tag label={`Planned ${formatMinutes(row.plannedMinutes)}`} /> : null}
         {overtime > 0 ? (
-          <View className="rounded-md bg-working/10 px-2 py-0.5">
-            <Text className="text-xs font-sans-semibold text-working">
-              {groupBy === "day" ? "Overtime" : "Over target"} +{formatMinutes(overtime)}
-            </Text>
-          </View>
+          <Tag label={`${groupBy === "day" ? "Overtime" : "Over target"} +${formatMinutes(overtime)}`} tone="overtime" />
         ) : null}
         {row.lateArrivals > 0 ? (
-          <Tag label={row.lateArrivals === 1 ? "1 late arrival" : `${row.lateArrivals} late arrivals`} tone="warning" />
+          <Tag label={row.lateArrivals === 1 ? "1 late arrival" : `${row.lateArrivals} late arrivals`} tone="danger" />
         ) : null}
         {row.missedShifts > 0 ? (
           <Tag label={row.missedShifts === 1 ? "1 missed shift" : `${row.missedShifts} missed shifts`} tone="danger" />
@@ -183,12 +179,12 @@ function EntryRow({ entry, showDay }: { entry: TimeEntry; showDay: boolean }) {
         <Text className="text-sm">{formatMinutes(metrics.workedMinutes)} worked</Text>
         {metrics.breakMinutes > 0 ? <Text variant="muted">{formatMinutes(metrics.breakMinutes)} break</Text> : null}
         {metrics.overtimeMinutes > 0 ? (
-          <Text className="text-sm font-sans-semibold text-working">+{formatMinutes(metrics.overtimeMinutes)} overtime</Text>
+          <Text className="text-sm font-sans-semibold text-overtime">+{formatMinutes(metrics.overtimeMinutes)} overtime</Text>
         ) : null}
       </View>
       {metrics.isLate || metrics.breakWarning || entry.shift === null ? (
         <View className="flex-row flex-wrap gap-2">
-          {metrics.isLate ? <Tag label={`Late ${formatMinutes(metrics.lateMinutes)}`} tone="warning" /> : null}
+          {metrics.isLate ? <Tag label={`Late ${formatMinutes(metrics.lateMinutes)}`} tone="danger" /> : null}
           {metrics.breakWarning ? <Tag label={`Break ${formatMinutes(metrics.breakShortfallMinutes)} short`} tone="warning" /> : null}
           {entry.shift === null ? <Tag label="No planned shift" /> : null}
         </View>

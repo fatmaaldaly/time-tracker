@@ -25,6 +25,7 @@ module.exports = {
         card: { DEFAULT: color("card"), foreground: color("card-foreground") },
         working: { DEFAULT: color("working"), foreground: color("working-foreground") },
         "on-break": { DEFAULT: color("on-break"), foreground: color("on-break-foreground") },
+        overtime: color("overtime"),
       },
       // React Native picks a font file by family, not by weight, so each weight is its own family
       // (loaded in src/app/_layout.tsx). Use these instead of font-medium / font-bold.

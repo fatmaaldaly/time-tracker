@@ -56,7 +56,7 @@ export function PlannedActual({ shift, day }: { shift: Shift | null; day: DaySum
             ) : null}
             {lateMinutes > 0 ? (
               <View className="mt-1 flex-row">
-                <Tag label={`Late ${formatMinutes(lateMinutes)}`} tone="warning" />
+                <Tag label={`Late ${formatMinutes(lateMinutes)}`} tone="danger" />
               </View>
             ) : null}
           </>
