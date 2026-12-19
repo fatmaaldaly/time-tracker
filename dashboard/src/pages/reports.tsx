@@ -112,7 +112,7 @@ export function ReportsPage() {
               update({ from: range.from, to: range.to });
             }}
           >
-            <SelectTrigger id="report-range" className="h-9 w-36 bg-card">
+            <SelectTrigger id="report-range" className="data-[size=default]:h-9 w-36 bg-card">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -152,7 +152,7 @@ export function ReportsPage() {
         <div className="grid gap-1.5">
           <Label htmlFor="report-employee">Employee</Label>
           <Select value={params.userId ?? ALL} onValueChange={(value) => update({ employee: value === ALL ? undefined : value })}>
-            <SelectTrigger id="report-employee" className="h-9 w-48 bg-card">
+            <SelectTrigger id="report-employee" className="data-[size=default]:h-9 w-48 bg-card">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -233,7 +233,7 @@ function Totals({ totals, groupBy }: { totals: ReportTotals; groupBy: ReportGrou
       label: "Overtime",
       value: formatHoursClock(totals.overtimeMinutes),
       detail: "Beyond each day's shifts",
-      tone: totals.overtimeMinutes > 0 ? "text-break" : undefined,
+      tone: totals.overtimeMinutes > 0 ? "text-overtime" : undefined,
     },
     {
       label: "Weekly overtime",
@@ -295,21 +295,21 @@ function ReportTable({ rows, totals, groupBy }: { rows: ReportRow[]; totals: Rep
                 <TableCell className={cn("px-4 py-2", numeric)}>{formatHoursClock(row.plannedMinutes)}</TableCell>
                 <TableCell className={cn("px-4 py-2", numeric)}>{formatHoursClock(row.workedMinutes)}</TableCell>
                 <TableCell className={cn("px-4 py-2 text-muted-foreground", numeric)}>{formatHoursClock(row.breakMinutes)}</TableCell>
-                <TableCell className={cn("px-4 py-2", numeric, row.overtimeMinutes > 0 ? "text-break" : "text-muted-foreground")}>
+                <TableCell className={cn("px-4 py-2", numeric, row.overtimeMinutes > 0 ? "text-overtime" : "text-muted-foreground")}>
                   {formatOvertime(row.overtimeMinutes)}
                 </TableCell>
                 {showWeekly ? (
                   <TableCell
-                    className={cn("px-4 py-2", numeric, (row.weeklyOvertimeMinutes ?? 0) > 0 ? "text-break" : "text-muted-foreground")}
+                    className={cn("px-4 py-2", numeric, (row.weeklyOvertimeMinutes ?? 0) > 0 ? "text-overtime" : "text-muted-foreground")}
                   >
                     {formatOvertime(row.weeklyOvertimeMinutes)}
                   </TableCell>
                 ) : null}
                 <TableCell className={cn("px-4 py-2", numeric, row.lateArrivals > 0 ? "text-late" : "text-muted-foreground")}>
-                  {row.lateArrivals}
+                  {countOrDash(row.lateArrivals)}
                 </TableCell>
                 <TableCell className={cn("px-4 py-2", numeric, row.missedShifts > 0 ? "text-late" : "text-muted-foreground")}>
-                  {row.missedShifts}
+                  {countOrDash(row.missedShifts)}
                 </TableCell>
               </TableRow>
             );
@@ -334,6 +334,11 @@ function ReportTable({ rows, totals, groupBy }: { rows: ReportRow[]; totals: Rep
       </Table>
     </section>
   );
+}
+
+/** A zero in a count column reads as noise; a dash matches the empty overtime cells beside it. */
+function countOrDash(count: number): string {
+  return count === 0 ? "–" : String(count);
 }
 
 function ReportSkeleton() {

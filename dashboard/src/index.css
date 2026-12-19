@@ -13,6 +13,10 @@
 /*
  * Same palette as the mobile app: navy ink, fog, working green, on-break amber and a crimson for
  * late arrivals and destructive actions. Barlow for text, Barlow Condensed for headings and figures.
+ *
+ * Each colour means one thing, in both apps: green = working or approved, amber = breaks only,
+ * crimson = late or missed, blue = overtime (extra worked time, the same blue as worked hours in
+ * the charts). Pending is neutral: it waits for a manager, it isn't a problem.
  */
 @theme inline {
   --font-sans: "Barlow", ui-sans-serif, system-ui, sans-serif;
@@ -25,6 +29,8 @@
   --color-break-soft: var(--break-soft);
   --color-late: var(--late);
   --color-late-soft: var(--late-soft);
+  --color-overtime: var(--overtime);
+  --color-overtime-soft: var(--overtime-soft);
 
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -89,6 +95,8 @@
   --break-soft: hsl(42 85% 91%);
   --late: hsl(345 67% 46%);
   --late-soft: hsl(348 70% 94%);
+  --overtime: hsl(216 58% 44%);
+  --overtime-soft: hsl(216 60% 94%);
 
   /* Charts: worked hours in one validated blue; planned hours are a gray reference mark. */
   --chart-worked: #2f62b0;
@@ -131,6 +139,8 @@
   --break-soft: hsl(38 45% 18%);
   --late: hsl(346 83% 64%);
   --late-soft: hsl(346 40% 20%);
+  --overtime: hsl(216 63% 66%);
+  --overtime-soft: hsl(216 40% 20%);
 
   --chart-worked: #5e8fdb;
   --chart-planned: hsl(221 25% 30%);

@@ -1,10 +1,14 @@
 import type { EntryStatus } from "@time-tracker/shared";
 import { cn } from "@/lib/utils.ts";
 
-const styles: Record<EntryStatus, { label: string; className: string }> = {
-  pending: { label: "Pending", className: "bg-break-soft text-break" },
-  approved: { label: "Approved", className: "bg-working-soft text-working" },
-  corrected: { label: "Corrected", className: "bg-secondary text-foreground" },
+/**
+ * Same look as the mobile app's badge. Pending is neutral with a hollow dot (waiting, not a problem);
+ * amber stays reserved for breaks.
+ */
+const styles: Record<EntryStatus, { label: string; className: string; dot: string }> = {
+  pending: { label: "Pending", className: "bg-secondary text-muted-foreground", dot: "border border-current" },
+  approved: { label: "Approved", className: "bg-working-soft text-working", dot: "bg-current" },
+  corrected: { label: "Corrected", className: "bg-secondary text-foreground", dot: "bg-current" },
 };
 
 export function StatusBadge({ status, className }: { status: EntryStatus; className?: string }) {
@@ -17,7 +21,7 @@ export function StatusBadge({ status, className }: { status: EntryStatus; classN
         className,
       )}
     >
-      <span className="size-1.5 rounded-full bg-current" aria-hidden />
+      <span className={cn("size-1.5 rounded-full", style.dot)} aria-hidden />
       {style.label}
     </span>
   );

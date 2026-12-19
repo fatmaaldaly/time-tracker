@@ -197,7 +197,7 @@ function Planner({
                   />
                 ))}
                 <td className="px-3 py-2 text-right align-middle xl:px-4">
-                  <span className={cn("figures block text-lg leading-none font-semibold", planned > target && "text-break")}>
+                  <span className={cn("figures block text-lg leading-none font-semibold", planned > target && "text-overtime")}>
                     {formatHoursClock(planned)}
                   </span>
                   <span className="text-xs whitespace-nowrap text-muted-foreground">
