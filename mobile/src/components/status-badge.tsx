@@ -3,11 +3,15 @@ import { View } from "react-native";
 import { Text } from "@/components/ui/text";
 import { cn } from "@/lib/utils";
 
+/**
+ * Same look as the dashboard's badge. Pending is neutral with a hollow dot (waiting, not a problem);
+ * amber stays reserved for breaks.
+ */
 const STYLES: Record<EntryStatus | "open", { label: string; box: string; text: string; dot: string }> = {
   open: { label: "Clocked in", box: "bg-working/10", text: "text-working", dot: "bg-working" },
-  pending: { label: "Pending", box: "bg-muted", text: "text-muted-foreground", dot: "bg-muted-foreground" },
+  pending: { label: "Pending", box: "bg-muted", text: "text-muted-foreground", dot: "border border-muted-foreground" },
   approved: { label: "Approved", box: "bg-working/10", text: "text-working", dot: "bg-working" },
-  corrected: { label: "Corrected", box: "bg-on-break/15", text: "text-foreground", dot: "bg-on-break" },
+  corrected: { label: "Corrected", box: "bg-muted", text: "text-foreground", dot: "bg-foreground" },
 };
 
 /** Where an entry stands: pending review, approved, corrected by a manager, or still open. */
@@ -21,8 +25,11 @@ export function StatusBadge({ status, open = false }: { status: EntryStatus; ope
   );
 }
 
-/** A small fact next to an entry, e.g. "Late 12 min". */
-export function Tag({ label, tone = "muted" }: { label: string; tone?: "muted" | "warning" | "danger" }) {
+/**
+ * A small fact next to an entry, e.g. "Late 12 min". Tones follow the shared colour meanings:
+ * warning (amber) is for breaks, danger (crimson) for late or missed, overtime (blue) for extra time.
+ */
+export function Tag({ label, tone = "muted" }: { label: string; tone?: "muted" | "warning" | "danger" | "overtime" }) {
   return (
     <View
       className={cn(
@@ -30,6 +37,7 @@ export function Tag({ label, tone = "muted" }: { label: string; tone?: "muted" |
         tone === "muted" && "bg-muted",
         tone === "warning" && "bg-on-break/15",
         tone === "danger" && "bg-destructive/10",
+        tone === "overtime" && "bg-overtime/10",
       )}
     >
       <Text
@@ -38,6 +46,7 @@ export function Tag({ label, tone = "muted" }: { label: string; tone?: "muted" |
           tone === "muted" && "text-muted-foreground",
           tone === "warning" && "text-foreground",
           tone === "danger" && "text-destructive",
+          tone === "overtime" && "font-sans-semibold text-overtime",
         )}
       >
         {label}

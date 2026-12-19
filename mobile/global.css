@@ -6,7 +6,9 @@
  * Colour tokens (HSL channels, used as hsl(var(--token))). Keep them in step with src/lib/theme.ts,
  * which feeds the same values to places that can't read CSS (navigation, SVG, the tab bar).
  *
- * The clock's state has its own colours: --working (on the clock) and --on-break.
+ * The clock's state has its own colours: --working (on the clock) and --on-break. Each colour means
+ * one thing, as on the dashboard: green = working or approved, amber = breaks only, crimson (destructive)
+ * = late or missed, blue = overtime. Pending is neutral.
  */
 @layer base {
   :root {
@@ -30,6 +32,7 @@
     --working-foreground: 0 0% 100%;
     --on-break: 40 90% 42%;
     --on-break-foreground: 221 51% 16%;
+    --overtime: 216 58% 44%;
     --border: 210 14% 87%;
     --input: 210 14% 80%;
     --ring: 221 51% 16%;
@@ -57,6 +60,7 @@
     --working-foreground: 221 51% 16%;
     --on-break: 39 87% 59%;
     --on-break-foreground: 221 51% 16%;
+    --overtime: 216 63% 66%;
     --border: 221 33% 22%;
     --input: 221 30% 30%;
     --ring: 216 27% 93%;

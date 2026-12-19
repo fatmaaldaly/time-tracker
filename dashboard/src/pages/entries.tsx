@@ -148,7 +148,7 @@ function Filters({
       <div className="grid gap-1.5">
         <Label htmlFor="filter-employee">Employee</Label>
         <Select value={filters.userId ?? ALL} onValueChange={(value) => update({ employee: value === ALL ? undefined : value })}>
-          <SelectTrigger id="filter-employee" className="h-9 w-52 bg-card">
+          <SelectTrigger id="filter-employee" className="data-[size=default]:h-9 w-52 bg-card">
             <SelectValue placeholder="All employees" />
           </SelectTrigger>
           <SelectContent>
@@ -165,7 +165,7 @@ function Filters({
       <div className="grid gap-1.5">
         <Label htmlFor="filter-status">Status</Label>
         <Select value={filters.status ?? ALL} onValueChange={(value) => update({ status: value === ALL ? undefined : value })}>
-          <SelectTrigger id="filter-status" className="h-9 w-40 bg-card">
+          <SelectTrigger id="filter-status" className="data-[size=default]:h-9 w-40 bg-card">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -242,7 +242,7 @@ const columns = helper.columns([
     id: "overtime",
     header: "Overtime",
     cell: ({ row }) => (
-      <span className={cn("figures text-base", row.original.metrics.overtimeMinutes > 0 ? "text-break" : "text-muted-foreground")}>
+      <span className={cn("figures text-base", row.original.metrics.overtimeMinutes > 0 ? "text-overtime" : "text-muted-foreground")}>
         {formatOvertime(row.original.metrics.overtimeMinutes)}
       </span>
     ),

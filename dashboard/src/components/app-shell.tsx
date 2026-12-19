@@ -100,7 +100,7 @@ function AppSidebar() {
                     </SidebarMenuButton>
                     {count !== undefined && count > 0 ? (
                       <SidebarMenuBadge
-                        className="top-2.5! bg-break text-[11px] font-semibold text-white tabular-nums"
+                        className="top-2.5! bg-white text-[11px] font-semibold text-sidebar! tabular-nums"
                         aria-label={`${count} waiting for approval`}
                       >
                         {count > 99 ? "99+" : count}

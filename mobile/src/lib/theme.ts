@@ -15,6 +15,7 @@ export const THEME = {
     destructive: "hsl(345 67% 46%)",
     working: "hsl(162 79% 27%)",
     onBreak: "hsl(40 90% 42%)",
+    overtime: "hsl(216 58% 44%)",
     border: "hsl(210 14% 87%)",
   },
   dark: {
@@ -27,6 +28,7 @@ export const THEME = {
     destructive: "hsl(346 83% 64%)",
     working: "hsl(160 61% 47%)",
     onBreak: "hsl(39 87% 59%)",
+    overtime: "hsl(216 63% 66%)",
     border: "hsl(221 33% 22%)",
   },
 } as const;

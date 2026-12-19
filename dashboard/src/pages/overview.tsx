@@ -88,7 +88,7 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
         onRetry={week.isError && week.data === undefined ? () => void week.refetch() : undefined}
         value={totals ? formatHoursClock(totals.overtimeMinutes) : "–"}
         detail={totals ? `Beyond planned shifts. Weekly targets: +${formatHoursClock(weeklyOvertime)}` : undefined}
-        tone={totals && totals.overtimeMinutes > 0 ? "break" : undefined}
+        tone={totals && totals.overtimeMinutes > 0 ? "overtime" : undefined}
       />
       <Kpi
         label="Late arrivals today"
@@ -119,7 +119,7 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
   );
 }
 
-const toneClass = { working: "text-working", break: "text-break", late: "text-late" } as const;
+const toneClass = { working: "text-working", overtime: "text-overtime", late: "text-late" } as const;
 
 function Kpi({
   label,
