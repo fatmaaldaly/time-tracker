@@ -7,6 +7,7 @@ import { Navigate } from "react-router";
 import { Button } from "@/components/ui/button.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field.tsx";
 import { Input } from "@/components/ui/input.tsx";
+import { useDocumentTitle } from "@/hooks/use-document-title.ts";
 import { useNow } from "@/hooks/use-now.ts";
 import { errorMessage } from "@/lib/api.ts";
 import { cairoDate, formatLongDay, formatTime } from "@/lib/format.ts";
@@ -14,6 +15,7 @@ import { useAuth } from "@/providers/auth-provider.tsx";
 
 export function LoginPage() {
   const { state, signIn } = useAuth();
+  useDocumentTitle("Sign in");
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<LoginBody>({
     resolver: zodResolver(loginBodySchema),

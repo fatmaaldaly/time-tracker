@@ -70,6 +70,7 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
       <Kpi
         label="Clocked in now"
         loading={open.isPending}
+        onRetry={open.isError && open.data === undefined ? () => void open.refetch() : undefined}
         value={open.data ? String(open.data.length) : "–"}
         detail={open.data ? (onBreak > 0 ? `${onBreak} on a break` : "Nobody on a break") : undefined}
         tone={open.data && open.data.length > 0 ? "working" : undefined}
@@ -77,12 +78,14 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
       <Kpi
         label="Hours this week"
         loading={week.isPending}
+        onRetry={week.isError && week.data === undefined ? () => void week.refetch() : undefined}
         value={totals ? formatHoursClock(totals.workedMinutes) : "–"}
         detail={totals ? `of ${formatHoursClock(totals.plannedMinutes)} planned` : undefined}
       />
       <Kpi
         label="Overtime this week"
         loading={week.isPending}
+        onRetry={week.isError && week.data === undefined ? () => void week.refetch() : undefined}
         value={totals ? formatHoursClock(totals.overtimeMinutes) : "–"}
         detail={totals ? `Beyond planned shifts. Weekly targets: +${formatHoursClock(weeklyOvertime)}` : undefined}
         tone={totals && totals.overtimeMinutes > 0 ? "break" : undefined}
@@ -90,6 +93,7 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
       <Kpi
         label="Late arrivals today"
         loading={todayReport.isPending}
+        onRetry={todayReport.isError && todayReport.data === undefined ? () => void todayReport.refetch() : undefined}
         value={todayReport.data ? String(todayReport.data.totals.lateArrivals) : "–"}
         detail={
           todayReport.data
@@ -103,6 +107,7 @@ function Kpis({ today, weekStart, weekEnd }: { today: string; weekStart: string;
       <Kpi
         label="Waiting for approval"
         loading={pending.isPending}
+        onRetry={pending.isError && pending.data === undefined ? () => void pending.refetch() : undefined}
         value={pending.data !== undefined ? String(pending.data) : "–"}
         detail={
           <Link to="/entries?status=pending" className="underline-offset-4 hover:text-foreground hover:underline">
@@ -121,23 +126,42 @@ function Kpi({
   value,
   detail,
   loading,
+  onRetry,
   tone,
 }: {
   label: string;
   value: string;
   detail?: React.ReactNode;
   loading: boolean;
+  /** Set when the figure failed to load: the tile says so and offers to try again. */
+  onRetry?: (() => void) | undefined;
   tone?: keyof typeof toneClass | undefined;
 }) {
+  const failed = onRetry !== undefined;
   return (
     <div className="flex flex-col gap-1 border-b p-5 last:border-b-0 sm:[&:nth-child(odd)]:border-r lg:border-r lg:border-b-0 lg:last:border-r-0">
       <p className="text-sm text-muted-foreground">{label}</p>
       {loading ? (
         <Skeleton className="my-1 h-9 w-20" />
       ) : (
-        <p className={cn("figures text-4xl leading-tight font-semibold", tone ? toneClass[tone] : undefined)}>{value}</p>
+        <p className={cn("figures text-4xl leading-tight font-semibold", failed ? "text-muted-foreground" : tone ? toneClass[tone] : undefined)}>
+          {failed ? "–" : value}
+        </p>
       )}
-      <div className="min-h-5 text-xs text-muted-foreground">{loading ? <Skeleton className="h-3 w-28" /> : detail}</div>
+      <div className="min-h-5 text-xs text-muted-foreground">
+        {loading ? (
+          <Skeleton className="h-3 w-28" />
+        ) : failed ? (
+          <span role="alert">
+            Didn't load.{" "}
+            <button type="button" onClick={onRetry} className="font-medium text-foreground underline underline-offset-4">
+              Try again
+            </button>
+          </span>
+        ) : (
+          detail
+        )}
+      </div>
     </div>
   );
 }

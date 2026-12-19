@@ -3,10 +3,11 @@ import { Loader2Icon, MapPinOffIcon } from "lucide-react";
 import { useState } from "react";
 import { createBrowserRouter, Link, Navigate, Outlet, RouterProvider, useLocation } from "react-router";
 import { AppShell } from "@/components/app-shell.tsx";
-import { EmptyState } from "@/components/states.tsx";
+import { EmptyState, RouteError } from "@/components/states.tsx";
 import { Button } from "@/components/ui/button.tsx";
 import { Toaster } from "@/components/ui/sonner.tsx";
 import { TooltipProvider } from "@/components/ui/tooltip.tsx";
+import { useDocumentTitle } from "@/hooks/use-document-title.ts";
 import { createQueryClient } from "@/lib/query-client.ts";
 import { LoginPage } from "@/pages/login.tsx";
 import { AuthProvider, useAuth } from "@/providers/auth-provider.tsx";
@@ -27,6 +28,7 @@ function RequireManager() {
 }
 
 function NotFoundPage() {
+  useDocumentTitle("Page not found");
   return (
     <EmptyState
       icon={MapPinOffIcon}
@@ -44,19 +46,32 @@ function NotFoundPage() {
 }
 
 const router = createBrowserRouter([
-  { path: "/login", element: <LoginPage /> },
   {
-    element: <RequireManager />,
+    // Last resort: anything outside the shell (sign-in, the shell itself) that throws.
+    errorElement: <RouteError />,
     children: [
+      { path: "/login", element: <LoginPage /> },
       {
-        element: <AppShell />,
+        element: <RequireManager />,
         children: [
-          // Each page loads on first visit, so sign-in doesn't wait for charts and tables.
-          { index: true, lazy: async () => ({ Component: (await import("@/pages/overview.tsx")).OverviewPage }) },
-          { path: "entries", lazy: async () => ({ Component: (await import("@/pages/entries.tsx")).EntriesPage }) },
-          { path: "shifts", lazy: async () => ({ Component: (await import("@/pages/shifts.tsx")).ShiftsPage }) },
-          { path: "reports", lazy: async () => ({ Component: (await import("@/pages/reports.tsx")).ReportsPage }) },
-          { path: "*", element: <NotFoundPage /> },
+          {
+            element: <AppShell />,
+            children: [
+              {
+                // A page that throws, or whose code fails to load, shows its error inside the shell, so the
+                // sidebar still works.
+                errorElement: <RouteError />,
+                children: [
+                  // Each page loads on first visit, so sign-in doesn't wait for charts and tables.
+                  { index: true, lazy: async () => ({ Component: (await import("@/pages/overview.tsx")).OverviewPage }) },
+                  { path: "entries", lazy: async () => ({ Component: (await import("@/pages/entries.tsx")).EntriesPage }) },
+                  { path: "shifts", lazy: async () => ({ Component: (await import("@/pages/shifts.tsx")).ShiftsPage }) },
+                  { path: "reports", lazy: async () => ({ Component: (await import("@/pages/reports.tsx")).ReportsPage }) },
+                  { path: "*", element: <NotFoundPage /> },
+                ],
+              },
+            ],
+          },
         ],
       },
     ],

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { useDocumentTitle } from "@/hooks/use-document-title.ts";
 
-/** Page title with an optional one-line description and actions on the right. */
+/** Page title with an optional one-line description and actions on the right. Also names the browser tab. */
 export function PageHeader({
   title,
   description,
@@ -10,6 +11,7 @@ export function PageHeader({
   description?: ReactNode;
   actions?: ReactNode;
 }) {
+  useDocumentTitle(title);
   return (
     <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
       <div className="min-w-0 space-y-1">
