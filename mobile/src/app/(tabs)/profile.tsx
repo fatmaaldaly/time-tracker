@@ -1,7 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import { Camera, LogOut } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { Notice } from "@/components/notice";
 import { Screen, ScreenHeader } from "@/components/screen";
@@ -30,6 +30,14 @@ export default function ProfileScreen() {
   const { colorScheme } = useColorScheme();
   const colors = THEME[colorScheme === "dark" ? "dark" : "light"];
   const [pickError, setPickError] = useState<string | null>(null);
+
+  // The success message has done its job once read; errors stay until the next try.
+  const { isSuccess: uploaded, reset: resetUpload } = upload;
+  useEffect(() => {
+    if (!uploaded) return undefined;
+    const timer = setTimeout(resetUpload, 4000);
+    return () => clearTimeout(timer);
+  }, [uploaded, resetUpload]);
 
   const changePicture = async () => {
     setPickError(null);

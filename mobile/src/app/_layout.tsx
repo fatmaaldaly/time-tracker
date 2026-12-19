@@ -9,16 +9,26 @@ import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700
 import { PortalHost } from "@rn-primitives/portal";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
-import { SplashScreen, Stack, ThemeProvider } from "expo-router";
+import { SplashScreen, Stack, ThemeProvider, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme as nativewindScheme, useColorScheme } from "nativewind";
 import { useEffect, useState } from "react";
 import { Platform, useColorScheme as useSystemColorScheme } from "react-native";
+import { CrashState } from "@/components/states";
 import { createQueryClient } from "@/lib/query-client";
 import { NAV_THEME } from "@/lib/theme";
 import { AuthProvider, useAuth } from "@/providers/auth-provider";
 
 void SplashScreen.preventAutoHideAsync();
+
+/** expo-router shows this instead of the app when any screen throws while rendering. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  // The crash may come before the app is ready to hide the splash screen itself.
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
+  return <CrashState message={error.message} onRetry={() => void retry()} />;
+}
 
 export default function RootLayout() {
   const [queryClient] = useState(createQueryClient);
