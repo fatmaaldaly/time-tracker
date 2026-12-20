@@ -15,7 +15,8 @@ import { Text } from "@/components/ui/text";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { useProfile, useUploadAvatar } from "@/hooks/use-api";
 import { errorMessage } from "@/lib/api";
-import { formatMinutes, initials } from "@/lib/format";
+import { cairoDate, formatMinutes, formatShortDay, formatTime, initials } from "@/lib/format";
+import { TEST_REMINDER_DELAY_SECONDS } from "@/lib/notifications";
 import { THEME } from "@/lib/theme";
 import { REMINDER_LEAD_MINUTES } from "@/lib/reminders";
 import { THEME_CHOICES, type ThemeChoice } from "@/lib/theme-preference";
@@ -198,12 +199,30 @@ function AppearancePicker() {
 
 /** Reminders before each shift and when a break is due. Off until turned on; asks for permission then. */
 function RemindersSetting() {
-  const { supported, enabled, setEnabled } = useReminders();
+  const { supported, enabled, setEnabled, next, syncFailed, sendTest } = useReminders();
   const { colorScheme } = useColorScheme();
   const colors = THEME[colorScheme === "dark" ? "dark" : "light"];
   const [refused, setRefused] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [testSent, setTestSent] = useState(false);
+  const [testFailed, setTestFailed] = useState(false);
+  useEffect(() => {
+    if (!testSent) return;
+    const timer = setTimeout(() => setTestSent(false), 8000);
+    return () => clearTimeout(timer);
+  }, [testSent]);
   if (!supported) return null;
+
+  const test = async () => {
+    setTestFailed(false);
+    try {
+      await sendTest();
+      setTestSent(true);
+    } catch {
+      setTestFailed(true);
+    }
+  };
+  const nextAt = next === null ? null : new Date(next.fireAt).toISOString();
 
   const toggle = async (next: boolean) => {
     setBusy(true);
@@ -230,6 +249,24 @@ function RemindersSetting() {
           trackColor={{ true: colors.working, false: colors.muted }}
         />
       </View>
+      {enabled ? (
+        <View className="gap-3 rounded-xl border border-border bg-card px-4 py-3.5">
+          <Text variant="muted">
+            {nextAt === null
+              ? "No reminders set. Shifts in the next 14 days get one when the app loads them."
+              : `Next reminder ${formatShortDay(cairoDate(nextAt))} at ${formatTime(nextAt)}: ${next?.title}.`}
+          </Text>
+          <Button variant="outline" onPress={() => void test()}>
+            <Text>{testSent ? `Test reminder in ${TEST_REMINDER_DELAY_SECONDS} s` : "Send a test reminder"}</Text>
+          </Button>
+        </View>
+      ) : null}
+      {testFailed ? (
+        <Notice tone="warning">Couldn’t send a test reminder. Check that notifications are allowed for this app.</Notice>
+      ) : null}
+      {syncFailed ? (
+        <Notice tone="warning">Couldn’t set your reminders on this phone. Pull down to refresh and try again.</Notice>
+      ) : null}
       {refused ? (
         <Notice tone="warning">Notifications are turned off for this app. Allow them in your phone’s settings, then try again.</Notice>
       ) : null}

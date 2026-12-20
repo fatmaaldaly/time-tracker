@@ -13,6 +13,8 @@ export const remindersSupported = Platform.OS === "ios" || Platform.OS === "andr
 
 const CHANNEL_ID = "reminders";
 const PREFERENCE_KEY = "time-tracker.reminders";
+const TEST_REMINDER_ID = "test-reminder";
+export const TEST_REMINDER_DELAY_SECONDS = 5;
 
 if (remindersSupported) {
   // Show reminders even while the app is open.
@@ -56,7 +58,8 @@ export async function hasReminderPermission(): Promise<boolean> {
 async function schedule(reminder: Reminder) {
   await Notifications.scheduleNotificationAsync({
     identifier: reminder.id,
-    content: { title: reminder.title, body: reminder.body },
+    // The fire time is kept in the data: the trigger's shape differs between iOS and Android.
+    content: { title: reminder.title, body: reminder.body, data: { fireAt: reminder.fireAt } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DATE,
       date: reminder.fireAt,
@@ -83,6 +86,43 @@ export async function syncReminders(wanted: Reminder[]): Promise<void> {
   );
   await ensureChannel();
   await Promise.all(wanted.map(schedule));
+}
+
+export interface ScheduledReminder {
+  title: string;
+  /** Phone time (ms). */
+  fireAt: number;
+}
+
+/** The earliest of our reminders the phone has scheduled, so the user can see they are set. */
+export async function nextScheduledReminder(): Promise<ScheduledReminder | null> {
+  if (!remindersSupported) return null;
+  const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+  const now = Date.now();
+  let next: ScheduledReminder | null = null;
+  for (const item of scheduled) {
+    const ours = item.identifier.startsWith(SHIFT_REMINDER_PREFIX) || item.identifier === BREAK_REMINDER_ID;
+    const fireAt = item.content.data?.fireAt;
+    // A reminder that has already gone off is not "next", even if the phone still lists it.
+    if (!ours || typeof fireAt !== "number" || fireAt <= now) continue;
+    if (next === null || fireAt < next.fireAt) next = { title: item.content.title ?? "", fireAt };
+  }
+  return next;
+}
+
+/** Shows a reminder in a few seconds, through the same channel, to check the phone displays them. */
+export async function sendTestReminder(): Promise<void> {
+  if (!remindersSupported) return;
+  await ensureChannel();
+  await Notifications.scheduleNotificationAsync({
+    identifier: TEST_REMINDER_ID,
+    content: { title: "Test reminder", body: "Reminders are working on this phone." },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: TEST_REMINDER_DELAY_SECONDS,
+      channelId: CHANNEL_ID,
+    },
+  });
 }
 
 export async function cancelAllReminders(): Promise<void> {
