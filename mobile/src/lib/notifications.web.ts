@@ -7,6 +7,13 @@ import type { Reminder } from "./reminders";
  */
 
 export const remindersSupported = false;
+export const TEST_REMINDER_DELAY_SECONDS = 5;
+
+export interface ScheduledReminder {
+  title: string;
+  /** Phone time (ms). */
+  fireAt: number;
+}
 
 export async function requestReminderPermission(): Promise<boolean> {
   return false;
@@ -17,6 +24,12 @@ export async function hasReminderPermission(): Promise<boolean> {
 }
 
 export async function syncReminders(_wanted: Reminder[]): Promise<void> {}
+
+export async function nextScheduledReminder(): Promise<ScheduledReminder | null> {
+  return null;
+}
+
+export async function sendTestReminder(): Promise<void> {}
 
 export async function cancelAllReminders(): Promise<void> {}
 

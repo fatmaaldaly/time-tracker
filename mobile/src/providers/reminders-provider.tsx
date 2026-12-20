@@ -4,10 +4,13 @@ import {
   cancelAllReminders,
   hasReminderPermission,
   loadRemindersEnabled,
+  nextScheduledReminder,
   remindersSupported,
   requestReminderPermission,
   saveRemindersEnabled,
+  sendTestReminder,
   syncReminders,
+  type ScheduledReminder,
 } from "@/lib/notifications";
 import { breakReminder, shiftReminders, type Reminder } from "@/lib/reminders";
 
@@ -16,6 +19,11 @@ interface RemindersContextValue {
   enabled: boolean;
   /** Turning on asks for permission; resolves false if the phone refuses. */
   setEnabled: (enabled: boolean) => Promise<boolean>;
+  /** The earliest reminder the phone has scheduled, read back after each sync. */
+  next: ScheduledReminder | null;
+  /** The last sync with the phone failed: reminders may be missing or out of date. */
+  syncFailed: boolean;
+  sendTest: () => Promise<void>;
 }
 
 const RemindersContext = createContext<RemindersContextValue | null>(null);
@@ -26,6 +34,8 @@ const RemindersContext = createContext<RemindersContextValue | null>(null);
  */
 export function RemindersProvider({ children }: { children: ReactNode }) {
   const [enabled, setEnabledState] = useState(false);
+  const [next, setNext] = useState<ScheduledReminder | null>(null);
+  const [syncFailed, setSyncFailed] = useState(false);
   const shifts = useUpcomingShifts();
   const clock = useClock();
 
@@ -61,16 +71,38 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
     const signature = onPhone.map((reminder) => `${reminder.id}@${Math.round(reminder.fireAt / 60_000)}`).join(",");
     if (signature === lastSynced.current) return;
     lastSynced.current = signature;
-    void syncReminders(onPhone).catch(() => {
-      lastSynced.current = null;
-    });
+    void syncReminders(onPhone)
+      .then(async () => {
+        setSyncFailed(false);
+        setNext(await nextScheduledReminder());
+      })
+      .catch(() => {
+        lastSynced.current = null;
+        setSyncFailed(true);
+      });
   }, [enabled, shiftList, clockData]);
+
+  // Once the shown reminder has gone off, read the phone's list again so the next one is shown.
+  useEffect(() => {
+    if (next === null) return;
+    const timer = setTimeout(
+      () => {
+        void nextScheduledReminder()
+          .then(setNext)
+          .catch(() => setNext(null));
+      },
+      Math.max(0, next.fireAt - Date.now()) + 1000,
+    );
+    return () => clearTimeout(timer);
+  }, [next]);
 
   const setEnabled = async (next: boolean) => {
     if (!next) {
       setEnabledState(false);
       await saveRemindersEnabled(false);
       await cancelAllReminders().catch(() => undefined);
+      setNext(null);
+      setSyncFailed(false);
       return true;
     }
     const granted = await requestReminderPermission();
@@ -82,7 +114,7 @@ export function RemindersProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <RemindersContext.Provider value={{ supported: remindersSupported, enabled, setEnabled }}>{children}</RemindersContext.Provider>
+    <RemindersContext.Provider value={{ supported: remindersSupported, enabled, setEnabled, next, syncFailed, sendTest: sendTestReminder }}>{children}</RemindersContext.Provider>
   );
 }
 
