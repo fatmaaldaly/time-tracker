@@ -13,8 +13,8 @@ approve the hours, plan shifts and export reports from a web dashboard.
 
 ## Videos
 
-- Walkthrough (4–5 min): _add link_
-- Strength showcase (2–3 min): _add link_
+- [Walkthrough (4–5 min)](https://drive.google.com/file/d/1L_KbKeXNyrbQAgmg6ym0lx5Bq42JBKAW/view?usp=sharing)
+- [Strength showcase: Backend (2–3 min)](https://drive.google.com/file/d/1XMIcAhWjG_w-69vBPKLpItvLLgnOZDOU/view?usp=sharing)
 
 ## What it does
 
